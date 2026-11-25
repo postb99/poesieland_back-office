@@ -61,7 +61,7 @@ Go to `src/Toolbox` and run `dotnet run`.
 
 A menu appears in the command line. The most-used option is importing a single poem: choose 300, then 310, then enter the poem ID.
 
-After importing a poem into the XML storage, the relevant data files for Chart.js are generated (not all files are regenerated). Specific Markdown files are also generated (e.g., total poem count), keeping site data up to date and easy to manage.
+After importing a poem into the XML storage, the relevant data files for Chart.js are generated.
 
 ## External resources
 

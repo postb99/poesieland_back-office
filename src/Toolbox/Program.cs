@@ -360,9 +360,6 @@ public class Program
         _dataManager!.SaveEn(_dataEn);
         Console.WriteLine("Poems import OK");
 
-        _contentFileGenerator.GeneratePoemEnCountFile(_dataEn);
-        Console.WriteLine("Poems count OK");
-
         _chartDataFileGenerator.GeneratePoemsEnByDayRadarChartDataFile(_dataEn);
         _chartDataFileGenerator.GeneratePoemsByDayRadarChartDataFile(_data, _dataEn);
         Console.WriteLine("Charts for day radar OK");
@@ -599,10 +596,6 @@ public class Program
 
         // Categories' and tags' radar
         GeneratePoemsCategoriesAndTagsRadarChartDataFile();
-
-        // Poem count
-        _contentFileGenerator.GeneratePoemCountFile(_data);
-        Console.WriteLine("Poem count file OK");
 
         // Poem length by metric
         _chartDataFileGenerator.GeneratePoemLengthByVerseLengthBubbleChartDataFile(_data);
