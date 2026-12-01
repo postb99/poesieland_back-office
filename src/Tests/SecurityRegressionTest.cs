@@ -166,7 +166,7 @@ public sealed class SecurityRegressionTest : IDisposable
         
         poems[0].ExtraTags = ["janvier", "janvier"];
         poems[0].WordCloud = "ÉTÉ";
-        poems[1].ExtraTags = null;
+        poems[1].ExtraTags = [];
         poems[2].ExtraTags = ["janvier"];
         poems[2].WordCloud = null;
         var data = new Root { Seasons = [new Season { Poems = poems }] };

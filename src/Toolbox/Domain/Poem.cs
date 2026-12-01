@@ -33,11 +33,11 @@ public class Poem
 
     [XmlElement("description")] public string? Description { get; set; }
 
-    [XmlElement("picture")] public List<string>? Pictures { get; set; }
+    [XmlElement("picture")] public List<string> Pictures { get; set; } = [];
 
-    [XmlElement("extraTag")] public List<string>? ExtraTags { get; set; }
+    [XmlElement("extraTag")] public List<string> ExtraTags { get; set; } = [];
 
-    [XmlElement("location")] public List<string>? Locations { get; set; }
+    [XmlElement("location")] public List<string> Locations { get; set; } = [];
 
     [XmlElement("acrostiche")] public string? Acrostiche { get; set; }
 
@@ -152,12 +152,9 @@ public class Poem
             s.Append($"\"{categoryName.ToLowerInvariant()}\", ");
         }
 
-        if (ExtraTags is not null)
+        foreach (var extraTag in ExtraTags)
         {
-            foreach (var extraTag in ExtraTags)
-            {
-                s.Append($"\"{extraTag.ToLowerInvariant()}\", ");
-            }
+            s.Append($"\"{extraTag.ToLowerInvariant()}\", ");
         }
 
         s.Append($"\"{Date.ToString("yyyy")}\", ");
@@ -215,7 +212,7 @@ public class Poem
             s.Append(Environment.NewLine);
         }
 
-        if (Pictures is not null && Pictures.Count > 0)
+        if (Pictures.Count > 0)
         {
             s.Append("pictures = [");
             foreach (var picture in Pictures)
@@ -253,7 +250,7 @@ public class Poem
             s.Append(Environment.NewLine);
         }
 
-        if (Locations is not null && Locations.Count > 0)
+        if (Locations.Count > 0)
         {
             s.Append("locations = [");
             foreach (var location in Locations)
@@ -280,7 +277,7 @@ public class Poem
 
         s.Remove(s.Length - 6, 6);
 
-        if (Pictures is not null)
+        if (Pictures.Count > 0)
         {
             for (var i = 0; i < Pictures.Count; i++)
             {

@@ -48,7 +48,7 @@ public partial class ChartDataFileGenerator
         else if (extraTag is not null)
         {
             poemStringDates = data.Seasons.SelectMany(x => x.Poems)
-                .Where(x => x.ExtraTags != null && x.ExtraTags.Contains(extraTag.Name)).Select(x => x.TextDate)
+                .Where(x => x.ExtraTags.Contains(extraTag.Name)).Select(x => x.TextDate)
                 .ToList();
         }
         else

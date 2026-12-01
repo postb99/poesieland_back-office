@@ -24,7 +24,7 @@ public class WordCloudGenerator(IConfiguration configuration)
         // Index local to this generation: a single pass over the poems, with no stale cache
         // after an import. Distinct preserves the previous Contains behavior when a tag is repeated.
         var poemsByMonth = data.Seasons.SelectMany(x => x.Poems)
-            .SelectMany(poem => (poem.ExtraTags ?? []).Distinct(StringComparer.Ordinal)
+            .SelectMany(poem => poem.ExtraTags.Distinct(StringComparer.Ordinal)
                 .Where(tag => Months.Contains(tag)).Select(month => (month, poem)))
             .ToLookup(x => x.month, x => x.poem, StringComparer.Ordinal);
         foreach (var month in Months)

@@ -343,13 +343,13 @@ public partial class ChartDataFileGenerator
             else if (forMetric is not null)
                 poemCount = season.Poems.Count(x => x.HasMetric(forMetric.Value));
             else if (extraTag is not null)
-                poemCount = season.Poems.Count(x => x.ExtraTags != null && x.ExtraTags.Contains(extraTag));
+                poemCount = season.Poems.Count(x => x.ExtraTags.Contains(extraTag));
 
             var stackedCount = stackedItem?.Type switch
             {
                 BarItemType.Category => season.Poems.Count(x => x.Categories.Any(c => c.Name == stackedItem.Name)),
                 BarItemType.SubCategory => season.Poems.Count(x => x.Categories.Any(c => c.SubCategories.Contains(stackedItem.Name))),
-                BarItemType.ExtraTag => season.Poems.Count(x => x.ExtraTags != null && x.ExtraTags.Contains(stackedItem.Name)),
+                BarItemType.ExtraTag => season.Poems.Count(x => x.ExtraTags.Contains(stackedItem.Name)),
                 _ => 0
             };
             main.Add(new ColoredDataLine(season.TitleForChartsWithYears, poemCount - stackedCount, backgroundColor));

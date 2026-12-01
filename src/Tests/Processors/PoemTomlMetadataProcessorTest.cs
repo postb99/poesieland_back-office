@@ -115,7 +115,6 @@ public class PoemTomlMetadataProcessorTest(BasicFixture fixture) : IClassFixture
         var poem = poemContentImporter.Import(poemContentFilePath);
         Assert.True(poemContentImporter.HasTomlMetadata);
         Assert.False(poemContentImporter.HasYamlMetadata);
-        Assert.NotNull(poem.Pictures);
         Assert.Equal(4, poem.Pictures.Count);
         Assert.Equal("Le puits du château de Ham-sous-Varsberg", poem.Pictures[0]);
         poemContentImporter.VerifyAnomaliesAfterImport();
