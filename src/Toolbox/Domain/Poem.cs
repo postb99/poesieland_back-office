@@ -45,7 +45,7 @@ public class Poem
     
     [XmlElement("wordcloud")] public string? WordCloud { get; set; }
     
-    [XmlElement("figure")] public List<Figure>? Figures { get; set; }
+    [XmlElement("figure")] public List<Figure> Figures { get; set; } = [];
 
     [XmlElement("para")] public List<Paragraph> Paragraphs { get; set; } = [];
 

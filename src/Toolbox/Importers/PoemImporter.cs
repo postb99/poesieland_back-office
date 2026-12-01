@@ -229,6 +229,7 @@ public class PoemImporter : IPoemImporter
             : string.Join(Environment.NewLine, _metadataProcessor.DescriptionLines);
         _poem.Description = poemDescription;
         _poem.Paragraphs = _contentProcessor!.Paragraphs;
+        _poem.Figures = _contentProcessor.Figures;
         _poem.ExtraTags = FindExtraTags(_metadataProcessor.Tags);
         _poem.Locations = _metadataProcessor.Locations;
         _poem.WordCloud = _metadataProcessor.WordCloudLines.Count == 0
@@ -270,6 +271,7 @@ public class PoemImporter : IPoemImporter
             : string.Join(Environment.NewLine, _metadataProcessor.InfoLines);
         _poem.Info = poemInfo;
         _poem.Paragraphs = _contentProcessor!.Paragraphs;
+        _poem.Figures = _contentProcessor.Figures;
         _poem.Locations = _metadataProcessor.Locations;
 
         // Copy for XML save

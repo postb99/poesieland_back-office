@@ -1,10 +1,12 @@
-﻿using Toolbox.Domain;
+﻿using System.Text.RegularExpressions;
+using Toolbox.Domain;
 
 namespace Toolbox.Processors;
 
 public class PoemContentProcessor
 {
     private List<Paragraph> _paragraphs = [];
+    private readonly List<Figure> _figures = [];
     private bool _isNewParagraph = true;
     private bool _done;
 
@@ -17,6 +19,13 @@ public class PoemContentProcessor
 
         if (line == MetadataConstants.YAML_MARKER || line == MetadataConstants.TOML_MARKER)
         {
+            return;
+        }
+
+        if (line.StartsWith($"{MetadataConstants.HUGO_SHORTCODE_START} figure ", StringComparison.Ordinal))
+        {
+            _figures.Add(ParseFigure(line));
+            _isNewParagraph = true;
             return;
         }
 
@@ -49,6 +58,22 @@ public class PoemContentProcessor
         }
     }
 
+    private static Figure ParseFigure(string line)
+    {
+        var attributes = Regex.Matches(line, @"(?<name>[A-Za-z][A-Za-z0-9_-]*)=""(?<value>[^""]*)""")
+            .ToDictionary(match => match.Groups["name"].Value, match => match.Groups["value"].Value,
+                StringComparer.Ordinal);
+
+        if (!attributes.TryGetValue("src", out var filePath)
+            || !attributes.TryGetValue("title", out var title))
+        {
+            throw new FormatException($"Malformed figure shortcode: {line}");
+        }
+
+        attributes.TryGetValue("caption", out var caption);
+        return new Figure { FilePath = filePath, Title = title, Caption = caption };
+    }
+
     /// <summary>
     /// Getting the paragraphs resets the _done internal state so that the processor is ready again.
     /// </summary>
@@ -60,4 +85,6 @@ public class PoemContentProcessor
             return _paragraphs;
         }
     }
+
+    public List<Figure> Figures => _figures;
 }
