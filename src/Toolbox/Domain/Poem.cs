@@ -29,6 +29,32 @@ public class Poem
     [XmlAttribute("longueurVers")]
     public string? VerseLength { get; set; }
 
+    [XmlElement("info")] public string? Info { get; set; }
+
+    [XmlElement("description")] public string? Description { get; set; }
+
+    [XmlElement("picture")] public List<string>? Pictures { get; set; }
+
+    [XmlElement("extraTag")] public List<string>? ExtraTags { get; set; }
+
+    [XmlElement("location")] public List<string>? Locations { get; set; }
+
+    [XmlElement("acrostiche")] public string? Acrostiche { get; set; }
+
+    [XmlElement("acrosticheDouble")] public DoubleAcrostiche? DoubleAcrostiche { get; set; }
+    
+    [XmlElement("wordcloud")] public string? WordCloud { get; set; }
+    
+    [XmlElement("figure")] public List<Figure>? Figures { get; set; }
+
+    [XmlElement("para")] public List<Paragraph> Paragraphs { get; set; } = [];
+
+    [XmlIgnore] public DateTime Date => TextDate.ToDateTime();
+    
+    [XmlIgnore] public bool IsSonnet => HasType(Domain.PoemType.Sonnet);
+
+    [XmlIgnore] public string ContentFileName => $"{Id.GetStringBeforeLastUnderscore()}.md";
+    
     [XmlIgnore] public bool HasVerseLength => !string.IsNullOrEmpty(VerseLength) && VerseLength != "0";
 
     [XmlIgnore]
@@ -37,7 +63,7 @@ public class Poem
 
     public bool HasMetric(int metric)
     {
-        if (VerseLength.Contains(','))
+        if (VerseLength!.Contains(','))
         {
             return VerseLength.ToIntArray().Contains(metric);
         }
@@ -71,30 +97,6 @@ public class Poem
             return Info.IndexOf('.') > -1 ? Info.Substring(20, Info.IndexOf('.') - 20) : Info.Substring(20);
         }
     }
-
-    [XmlElement("info")] public string? Info { get; set; }
-
-    [XmlElement("description")] public string? Description { get; set; }
-
-    [XmlElement("picture")] public List<string>? Pictures { get; set; }
-
-    [XmlElement("extraTag")] public List<string>? ExtraTags { get; set; }
-
-    [XmlElement("location")] public List<string>? Locations { get; set; }
-
-    [XmlElement("acrostiche")] public string? Acrostiche { get; set; }
-
-    [XmlElement("acrosticheDouble")] public DoubleAcrostiche? DoubleAcrostiche { get; set; }
-    
-    [XmlElement("wordcloud")] public string? WordCloud { get; set; }
-
-    [XmlElement("para")] public List<Paragraph> Paragraphs { get; set; } = [];
-
-    [XmlIgnore] public DateTime Date => TextDate.ToDateTime();
-    
-    [XmlIgnore] public bool IsSonnet => HasType(Domain.PoemType.Sonnet);
-
-    [XmlIgnore] public string ContentFileName => $"{Id.GetStringBeforeLastUnderscore()}.md";
 
     [XmlIgnore]
     public int SeasonId
