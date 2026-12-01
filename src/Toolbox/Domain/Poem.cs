@@ -277,12 +277,12 @@ public class Poem
 
         s.Remove(s.Length - 6, 6);
 
-        if (Pictures.Count > 0)
+        if (Figures.Count > 0)
         {
-            for (var i = 0; i < Pictures.Count; i++)
+            foreach (var figure in Figures)
             {
                 s.Append(Environment.NewLine);
-                s.Append($"{{{{< figure src=\"/images/{Id}_{i}.jpg\" caption=\"{Pictures[i].Escaped()}\" >}}}}");
+                s.Append(figure.FileContent);
                 s.Append(Environment.NewLine);
             }
         }

@@ -9,4 +9,7 @@ public class Figure
     [XmlAttribute("title")] public required string Title { get; init; }
 
     [XmlAttribute("caption")] public string? Caption { get; init; }
+
+    public string FileContent =>
+        $"{{{{< figure src=\"{FilePath}\" title=\"{Title.Escaped()}\" caption=\"{Caption?.Escaped()}\" >}}}}";
 }
