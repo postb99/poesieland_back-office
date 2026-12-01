@@ -128,4 +128,33 @@ public class PoemTest : IClassFixture<BasicFixture>
         };
         Assert.Contains("locations = [\"Ici\", \"Là\", \"ailleurs\"]", poem.FileContent(-1, _metricSettings));
     }
+
+    [Fact]
+    [Trait("UnitTest", "ContentGeneration")]
+    public void ShouldGenerateMarkdownFromFiguresAndParagraphs()
+    {
+        var poem = new Poem
+        {
+            Id = "poem_25",
+            Title = "Traversée",
+            TextDate = "01.01.2025",
+            VerseLength = "12",
+            Paragraphs = [new Paragraph { Verses = ["Premier vers", "Dernier vers"] }],
+            Figures =
+            [
+                new Figure
+                {
+                    FilePath = "/images/poem_25_0.jpg",
+                    Title = "Vue de Paris",
+                    Caption = "Depuis la place d'Italie"
+                }
+            ]
+        };
+
+        var content = poem.FileContent(-1, _metricSettings);
+
+        Assert.Contains("categories = []", content);
+        Assert.Contains("Premier vers" + Environment.NewLine + Environment.NewLine + "Dernier vers" + Environment.NewLine, content);
+        Assert.Contains("{{< figure src=\"/images/poem_25_0.jpg\" title=\"Vue de Paris\" caption=\"Depuis la place d'Italie\" >}}", content);
+    }
 }

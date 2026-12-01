@@ -7,17 +7,23 @@ public class Paragraph
 {
     [XmlElement("vers")] public List<string> Verses { get; set; } = [];
 
-    public string FileContent()
+    public string FileContent(bool isLastParagraph)
     {
         StringBuilder s = new();
-        foreach (var verse in Verses)
+        for (var i = 0; i < Verses.Count; i++)
         {
-            s.Append(verse);
+            s.Append(Verses[i]);
             s.Append(Environment.NewLine);
+            if (i < Verses.Count - 1 || !isLastParagraph)
+                s.Append(Environment.NewLine);
+        }
+
+        if (!isLastParagraph)
+        {
+            s.Append(" \\");
             s.Append(Environment.NewLine);
         }
-        s.Append((" \\"));
-        s.Append(Environment.NewLine);
+
         return s.ToString();
     }
 }

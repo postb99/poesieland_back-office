@@ -123,222 +123,157 @@ public class Poem
 
     public string FileContent(int poemIndex, MetricSettings metricSettings)
     {
-        var s = new StringBuilder("+++");
-        s.Append(Environment.NewLine);
-        s.Append($"title = \"{Title}\"");
-        s.Append(Environment.NewLine);
-        s.Append($"id = \"{Title.UnaccentedCleaned()}_{SeasonId}\"");
-        s.Append(Environment.NewLine);
-        s.Append($"date = {Date.ToString("yyyy-MM-dd")}");
-        s.Append(Environment.NewLine);
-        s.Append($"weight = {poemIndex + 1}");
-        s.Append(Environment.NewLine);
+        var content = new StringBuilder();
+        AppendFrontMatter(content, poemIndex, metricSettings);
+        AppendPoemBody(content);
+        AppendNotice(content);
+        return content.ToString();
+    }
 
-        // Categories taxonomy is fed by subcategories
-        s.Append("categories = [");
-        foreach (var subCategory in Categories.SelectMany(x => x.SubCategories))
-        {
-            s.Append($"\"{subCategory}\", ");
-        }
+    private void AppendFrontMatter(StringBuilder content, int poemIndex, MetricSettings metricSettings)
+    {
+        content.AppendLine("+++");
+        AppendTomlString(content, "title", Title);
+        AppendTomlString(content, "id", $"{Title.UnaccentedCleaned()}_{SeasonId}");
+        content.AppendLine($"date = {Date:yyyy-MM-dd}");
+        content.AppendLine($"weight = {poemIndex + 1}");
 
-        s.Remove(s.Length - 2, 2);
-        s.Append(']');
-        s.Append(Environment.NewLine);
+        AppendTomlArray(content, "categories", Categories.SelectMany(category => category.SubCategories));
+        AppendTomlArray(content, "tags", BuildTags(metricSettings));
 
-        // Tags taxonomy is fed by: categories, (double) acrostiche, poem type, date year, variable metric, metric valu(e).
-        s.Append("tags = [");
-        foreach (var categoryName in Categories.Select(x => x.Name).Distinct())
-        {
-            s.Append($"\"{categoryName.ToLowerInvariant()}\", ");
-        }
+        AppendOptionalText(content, "info", Info);
+        AppendOptionalText(content, "description", Description);
+        AppendOptionalText(content, "wordcloud", WordCloud);
+        AppendTomlArrayIfNotEmpty(content, "pictures", Pictures);
+        AppendOptionalText(content, "poemType", PoemType is not null && PoemType.ToLowerInvariant() is not "default"
+            ? PoemType.ToLowerInvariant()
+            : null);
+        AppendOptionalText(content, "acrostiche", Acrostiche);
+        AppendOptionalText(content, "doubleAcrostiche",
+            DoubleAcrostiche is null ? null : $"{DoubleAcrostiche.First} | {DoubleAcrostiche.Second}");
 
-        foreach (var extraTag in ExtraTags)
-        {
-            s.Append($"\"{extraTag.ToLowerInvariant()}\", ");
-        }
+        if (VerseLength is not null)
+            content.AppendLine($"verseLength = {(HasVariableMetric ? "-1" : VerseLength)}");
 
-        s.Append($"\"{Date.ToString("yyyy")}\", ");
+        AppendTomlArrayIfNotEmpty(content, "locations", Locations);
+        content.AppendLine("LastModifierDisplayName = \"Barbara Post - Licence CC BY-NC-ND 4.0\"");
+        content.AppendLine("+++");
+        content.AppendLine();
+    }
+
+    private IEnumerable<string> BuildTags(MetricSettings metricSettings)
+    {
+        var tags = Categories.Select(category => category.Name.ToLowerInvariant()).Distinct().ToList();
+        tags.AddRange(ExtraTags.Select(tag => tag.ToLowerInvariant()));
+        tags.Add(Date.ToString("yyyy"));
 
         if (Acrostiche is not null)
-        {
-            s.Append($"\"acrostiche\", ");
-        }
-
+            tags.Add("acrostiche");
         if (DoubleAcrostiche is not null)
-        {
-            s.Append($"\"doubleAcrostiche\", ");
-        }
-
+            tags.Add("doubleAcrostiche");
         if (PoemType is not null && PoemType.ToLowerInvariant() is not "default")
-        {
-            s.Append($"\"{PoemType.ToLowerInvariant()}\", ");
-        }
-
+            tags.Add(PoemType.ToLowerInvariant());
         if (HasVariableMetric)
-        {
-            s.Append($"\"métrique variable\", ");
-        }
+            tags.Add("métrique variable");
 
-        foreach (var metric in VerseLength.Split(','))
+        foreach (var metric in VerseLength!.Split(','))
         {
             var metricName = metricSettings.Metrics.FirstOrDefault(x => x.Length.ToString() == metric.Trim())?.Name;
             if (metricName is not null)
-                s.Append($"\"{metricName.ToLowerInvariant()}\", ");
+                tags.Add(metricName.ToLowerInvariant());
         }
 
-        s.Remove(s.Length - 2, 2);
-        s.Append(']');
-        s.Append(Environment.NewLine);
+        return tags;
+    }
 
-        if (Info is not null)
+    private static void AppendTomlString(StringBuilder content, string key, string value) =>
+        content.AppendLine($"{key} = \"{value.Escaped()}\"");
+
+    private static void AppendOptionalText(StringBuilder content, string key, string? value)
+    {
+        if (value is null)
+            return;
+
+        if (key == "info")
         {
-            // When info is multiline, should be surrounded by """ followed by a line break
-            // When it contains 'include "', it should be surrounded by '
-            // Else it is surrounded by " but its " should be escaped
-            var sep = Info.Contains('\n') ? "\"\"\"" + Environment.NewLine : Info.Contains("include \"") ? "'" : "\"";
-            var info = sep == "\"" ? Info.Escaped() : Info;
-            s.Append($"info = {sep}{info}{sep}");
-            s.Append(Environment.NewLine);
+            var separator = value.Contains('\n') ? "\"\"\"" + Environment.NewLine
+                : value.Contains("include \"", StringComparison.Ordinal) ? "'"
+                : "\"";
+            var text = separator == "\"" ? value.Escaped() : value;
+            content.AppendLine($"{key} = {separator}{text}{separator}");
+            return;
         }
 
-        if (Description is not null)
+        AppendTomlString(content, key, value);
+    }
+
+    private static void AppendTomlArrayIfNotEmpty(StringBuilder content, string key, IReadOnlyCollection<string> values)
+    {
+        if (values.Count > 0)
+            AppendTomlArray(content, key, values);
+    }
+
+    private static void AppendTomlArray(StringBuilder content, string key, IEnumerable<string> values)
+    {
+        content.Append($"{key} = [");
+        content.AppendJoin(", ", values.Select(value => $"\"{value.Escaped()}\""));
+        content.AppendLine("]");
+    }
+
+    private void AppendPoemBody(StringBuilder content)
+    {
+        for (var i = 0; i < Paragraphs.Count; i++)
+            content.Append(Paragraphs[i].FileContent(i == Paragraphs.Count - 1));
+
+        foreach (var figure in Figures)
         {
-            s.Append($"description = \"{Description}\"");
-            s.Append(Environment.NewLine);
+            content.AppendLine();
+            content.AppendLine(figure.FileContent);
         }
-        if (WordCloud is not null)
-        {
-            s.Append($"wordcloud = \"{WordCloud}\"");
-            s.Append(Environment.NewLine);
-        }
+    }
 
-        if (Pictures.Count > 0)
-        {
-            s.Append("pictures = [");
-            foreach (var picture in Pictures)
-            {
-                s.Append($"\"{picture}\", ");
-            }
-
-            s.Remove(s.Length - 2, 2);
-            s.Append(']');
-            s.Append(Environment.NewLine);
-        }
-
-        if (PoemType is not null && PoemType.ToLowerInvariant() is not "default")
-        {
-            s.Append($"poemType = \"{PoemType.ToLowerInvariant()}\"");
-            s.Append(Environment.NewLine);
-        }
-
-        if (Acrostiche is not null)
-        {
-            s.Append($"acrostiche = \"{Acrostiche.Escaped()}\"");
-            s.Append(Environment.NewLine);
-        }
-
-        if (DoubleAcrostiche is not null)
-        {
-            s.Append($"doubleAcrostiche = \"{DoubleAcrostiche.First} | {DoubleAcrostiche.Second}\"");
-            s.Append(Environment.NewLine);
-        }
-
-        if (VerseLength is not null)
-        {
-            var verseLength = HasVariableMetric ? "-1" : VerseLength;
-            s.Append($"verseLength = {verseLength}");
-            s.Append(Environment.NewLine);
-        }
-
-        if (Locations.Count > 0)
-        {
-            s.Append("locations = [");
-            foreach (var location in Locations)
-            {
-                s.Append($"\"{location}\", ");
-            }
-
-            s.Remove(s.Length - 2, 2);
-            s.Append(']');
-            s.Append(Environment.NewLine);
-        }
-
-        s.Append("LastModifierDisplayName = \"Barbara Post - Licence CC BY-NC-ND 4.0\"");
-        s.Append(Environment.NewLine);
-
-        s.Append("+++");
-        s.Append(Environment.NewLine);
-        s.Append(Environment.NewLine);
-
-        foreach (var paragraph in Paragraphs)
-        {
-            s.Append(paragraph.FileContent());
-        }
-
-        s.Remove(s.Length - 6, 6);
-
-        if (Figures.Count > 0)
-        {
-            foreach (var figure in Figures)
-            {
-                s.Append(Environment.NewLine);
-                s.Append(figure.FileContent);
-                s.Append(Environment.NewLine);
-            }
-        }
-
-        string? noticeInfo = null;
-        if (Info is not null)
-        {
-            // Remove variable metric information
-            var infoLines = Info.Split(Environment.NewLine).Where(x => !x.StartsWith("Métrique variable")).ToList();
-            noticeInfo = infoLines.Any() ? string.Join(Environment.NewLine, infoLines) : null;
-        }
+    private void AppendNotice(StringBuilder content)
+    {
+        var infoLines = Info?.Split(Environment.NewLine)
+            .Where(line => !line.StartsWith("Métrique variable")).ToList();
+        var noticeInfo = infoLines is { Count: > 0 } ? string.Join(Environment.NewLine, infoLines) : null;
 
         if (noticeInfo is not null && noticeInfo.StartsWith("[^"))
-        {
-            s.Append(noticeInfo);
-        }
+            content.Append(noticeInfo);
 
-        if ((noticeInfo is not null && !noticeInfo.StartsWith("[^")) || Acrostiche is not null || DoubleAcrostiche is not null)
+        if ((noticeInfo is not null && !noticeInfo.StartsWith("[^"))
+            || Acrostiche is not null || DoubleAcrostiche is not null)
         {
-            s.Append(Environment.NewLine);
-            s.Append("{{% callout style=\"primary\" %}}");
-            s.Append(Environment.NewLine);
+            content.AppendLine();
+            content.AppendLine("{{% callout style=\"primary\" %}}");
 
             if (noticeInfo is not null)
             {
-                s.Append(noticeInfo);
-                if (!noticeInfo.EndsWith("."))
-                    s.Append('.');
+                content.Append(noticeInfo);
+                if (!noticeInfo.EndsWith('.'))
+                    content.Append('.');
             }
 
             if (Acrostiche is not null || DoubleAcrostiche is not null)
             {
                 if (noticeInfo is not null)
-                {
-                    s.Append(Environment.NewLine);
-                    s.Append(Environment.NewLine);
-                }
+                    content.AppendLine().AppendLine();
 
                 if (Acrostiche is not null)
                 {
-                    s.Append($"Acrostiche : {Acrostiche}");
-                    if (!new List<char> { '.', '?', '!' }.Contains(Acrostiche[Acrostiche.Length - 1]))
-                        s.Append('.');
+                    content.Append($"Acrostiche : {Acrostiche}");
+                    if (!new List<char> { '.', '?', '!' }.Contains(Acrostiche[^1]))
+                        content.Append('.');
                 }
                 else if (DoubleAcrostiche is not null)
                 {
-                    s.Append(
+                    content.Append(
                         $"Acrostiche double (lignes paires et impaires) : {DoubleAcrostiche.First} / {DoubleAcrostiche.Second}.");
                 }
             }
 
-            s.Append(Environment.NewLine);
-            s.Append("{{% /callout %}}");
-            s.Append(Environment.NewLine);
+            content.AppendLine();
+            content.AppendLine("{{% /callout %}}");
         }
-
-        return s.ToString();
     }
 }
