@@ -31,11 +31,11 @@ public class PoemContentProcessorTest(BasicFixture fixture) : IClassFixture<Basi
 
         Assert.Equal(2, poem.Figures.Count);
         Assert.Equal("/images/traversee_de_paris_35_0.jpg", poem.Figures[0].FilePath);
-        Assert.Equal("Vue vers le nord depuis la place d'Italie, le 14.03.2004", poem.Figures[0].Title);
-        Assert.StartsWith("Au centre gauche, l'immense Panthéon.", poem.Figures[0].Caption);
+        Assert.Equal("Paris, 2004", poem.Figures[0].Title);
+        Assert.StartsWith("Vue vers le nord depuis la place d'Italie, le 14 mars. Au centre gauche, l'immense Panthéon.", poem.Figures[0].Caption);
         Assert.Equal("/images/traversee_de_paris_35_1.jpg", poem.Figures[1].FilePath);
-        Assert.Equal("Vue vers l'est depuis la place d'Italie, le 14.03.2004", poem.Figures[1].Title);
-        Assert.StartsWith(" Une vue à couper le souffle", poem.Figures[1].Caption);
+        Assert.Equal("Paris, 2004", poem.Figures[1].Title);
+        Assert.StartsWith("Vue vers l'est depuis la place d'Italie, le 14 mars. Une vue à couper le souffle", poem.Figures[1].Caption);
         Assert.Equal(20, poem.Paragraphs.Sum(paragraph => paragraph.Verses.Count));
     }
 

@@ -121,8 +121,8 @@ public class PoemYamlMetadataProcessorTest(BasicFixture fixture) : IClassFixture
         Assert.False(poemContentImporter.HasTomlMetadata);
         Assert.Equal("11", poem.VerseLength);
         Assert.Equal(2, poem.Pictures.Count);
-        Assert.Equal("17 décembre 2023", poem.Pictures[0]);
-        Assert.Equal("Avec mon chien le 5 juillet 2022", poem.Pictures[1]);
+        Assert.Equal("2023", poem.Pictures[0]);
+        Assert.Equal("2022", poem.Pictures[1]);
         poemContentImporter.VerifyAnomaliesAfterImport();
     }
 
@@ -141,7 +141,7 @@ public class PoemYamlMetadataProcessorTest(BasicFixture fixture) : IClassFixture
         Assert.Equal(1, poem.Categories.FirstOrDefault(x => x.Name == "Ombres et lumières").SubCategories.Count);
         Assert.Equal("Ciel", poem.Categories.FirstOrDefault(x => x.Name == "Nature").SubCategories.FirstOrDefault());
         Assert.Equal("Crépuscule", poem.Categories.FirstOrDefault(x => x.Name == "Ombres et lumières").SubCategories.FirstOrDefault());
-        Assert.Equal("Mont des Cats - 30.07.2024", poem.Pictures[0]);
+        Assert.Equal("Mont des Cats, 2024", poem.Pictures[0]);
         poemContentImporter.VerifyAnomaliesAfterImport();
     }
 
