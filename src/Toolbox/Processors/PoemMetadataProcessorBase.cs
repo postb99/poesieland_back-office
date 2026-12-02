@@ -197,6 +197,11 @@ public abstract class PoemMetadataProcessorBase : IPoemMetadataProcessor
     private bool TryProcessField(string line, out MetadataFieldUpdate? update)
     {
         update = null;
+        // A new top-level field ends the previous YAML list, even when that field is
+        // not otherwise recognized by this importer.
+        if (this is PoemYamlMetadataProcessor && line.Length > 0 && line[0] != ' ')
+            SetCurrentType(MultilineMetadataProcessingType.None);
+
         // Season index files share TOML syntax but only use the title from the common field set.
         if (IncludesPoemFields && TrySetCommonField(line, out update)) return true;
         if (!IncludesPoemFields && StartsWithField(line, MetadataConstants.TITLE))
