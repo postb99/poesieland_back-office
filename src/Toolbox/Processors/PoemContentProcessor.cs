@@ -8,6 +8,7 @@ public class PoemContentProcessor
     private List<Paragraph> _paragraphs = [];
     private readonly List<Figure> _figures = [];
     private bool _isNewParagraph = true;
+    private bool _figuresStarted;
     private bool _done;
 
     public void AddLine(string line)
@@ -25,7 +26,12 @@ public class PoemContentProcessor
         if (line.StartsWith($"{MetadataConstants.HUGO_SHORTCODE_START} figure ", StringComparison.Ordinal))
         {
             _figures.Add(ParseFigure(line));
-            _isNewParagraph = true;
+            _figuresStarted = true;
+            return;
+        }
+
+        if (_figuresStarted)
+        {
             return;
         }
 

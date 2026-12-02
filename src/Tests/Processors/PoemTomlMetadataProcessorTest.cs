@@ -107,7 +107,7 @@ public class PoemTomlMetadataProcessorTest(BasicFixture fixture) : IClassFixture
 
     [Fact]
     [Trait("UnitTest", "ContentImport")]
-    public void ShouldImportPictures()
+    public void ShouldImportPicturesAndFigures()
     {
         var poemContentFilePath = Path.Combine(Directory.GetCurrentDirectory(),
             fixture.Configuration[Constants.CONTENT_ROOT_DIR]!, "17_dix_septieme_saison/une_derniere_visite.md");
@@ -117,6 +117,8 @@ public class PoemTomlMetadataProcessorTest(BasicFixture fixture) : IClassFixture
         Assert.False(poemContentImporter.HasYamlMetadata);
         Assert.Equal(1, poem.Pictures.Count);
         Assert.Equal("Château de Ham-sous-Varsberg, 2005", poem.Pictures[0]);
+        Assert.Equal(4, poem.Figures.Count);
+        Assert.Equal(3, poem.Paragraphs.Count);
         poemContentImporter.VerifyAnomaliesAfterImport();
     }
 
