@@ -242,14 +242,15 @@ public abstract class PoemMetadataProcessorBase : IPoemMetadataProcessor
 
         switch (CurrentMultilineType)
         {
-            // Categories and pictures retain their text after the list prefix has been removed.
+            // Categories retain their text. YAML picture entries are quoted like tags,
+            // while TOML applies its own cleanup in the format-specific override.
             case MultilineMetadataProcessingType.Categories:
-            case MultilineMetadataProcessingType.Pictures:
                 AddCurrentValue(lineValue);
                 break;
 
             // YAML list entries may be quoted, while TOML applies its own cleanup in the override above.
             case MultilineMetadataProcessingType.Tags:
+            case MultilineMetadataProcessingType.Pictures:
             case MultilineMetadataProcessingType.Locations:
                 AddCurrentValue(lineValue.StartsWith(MetadataConstants.DOUBLE_QUOTE, StringComparison.Ordinal) ? lineValue.CleanedContent()! : lineValue);
                 break;
