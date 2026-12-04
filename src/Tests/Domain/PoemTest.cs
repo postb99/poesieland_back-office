@@ -157,4 +157,34 @@ public class PoemTest : IClassFixture<BasicFixture>
         Assert.Contains("Premier vers" + Environment.NewLine + Environment.NewLine + "Dernier vers" + Environment.NewLine, content);
         Assert.Contains("{{< figure src=\"/images/poem_25_0.jpg\" title=\"Vue de Paris\" caption=\"Depuis la place d'Italie\" >}}", content);
     }
+
+    [Fact]
+    [Trait("UnitTest", "ContentGeneration")]
+    public void ShouldGenerateFootNotesAfterParagraphsAndBeforeFiguresAndNotices()
+    {
+        var poem = new Poem
+        {
+            Id = "poem_25",
+            Title = "Poème",
+            TextDate = "01.01.2025",
+            VerseLength = "12",
+            Acrostiche = "ABC",
+            Paragraphs = [new Paragraph { Verses = ["Dernier vers"] }],
+            FootNotes = ["Première note.", "Deuxième note."],
+            Figures = [new Figure { FilePath = "/image.jpg", Title = "Image" }]
+        };
+
+        var content = poem.FileContent(-1, _metricSettings);
+
+        var lastVerseIndex = content.IndexOf("Dernier vers", StringComparison.Ordinal);
+        var firstFootNoteIndex = content.IndexOf("[^1]: Première note.", StringComparison.Ordinal);
+        var secondFootNoteIndex = content.IndexOf("[^2]: Deuxième note.", StringComparison.Ordinal);
+        var calloutIndex = content.IndexOf("{{% callout", StringComparison.Ordinal);
+        var figureIndex = content.IndexOf("{{< figure", StringComparison.Ordinal);
+
+        Assert.True(lastVerseIndex < firstFootNoteIndex);
+        Assert.True(firstFootNoteIndex < secondFootNoteIndex);
+        Assert.True(secondFootNoteIndex < figureIndex);
+        Assert.True(figureIndex < calloutIndex);
+    }
 }

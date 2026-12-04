@@ -128,6 +128,8 @@ public class Poem
         var content = new StringBuilder();
         AppendFrontMatter(content, poemIndex, metricSettings);
         AppendPoemBody(content);
+        AppendFootNotes(content);
+        AppendFigures(content);
         AppendNotice(content);
         return content.ToString();
     }
@@ -226,7 +228,19 @@ public class Poem
     {
         for (var i = 0; i < Paragraphs.Count; i++)
             content.Append(Paragraphs[i].FileContent(i == Paragraphs.Count - 1));
+    }
 
+    private void AppendFootNotes(StringBuilder content)
+    {
+        for (var i = 0; i < FootNotes.Count; i++)
+        {
+            content.AppendLine();
+            content.AppendLine($"[^{i + 1}]: {FootNotes[i]}");
+        }
+    }
+
+    private void AppendFigures(StringBuilder content)
+    {
         foreach (var figure in Figures)
         {
             content.AppendLine();
