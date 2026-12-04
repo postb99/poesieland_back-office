@@ -230,6 +230,7 @@ public class PoemImporter : IPoemImporter
         _poem.Description = poemDescription;
         _poem.Paragraphs = _contentProcessor!.Paragraphs;
         _poem.Figures = _contentProcessor.Figures;
+        _poem.FootNotes = _contentProcessor.FootNotes;
         _poem.ExtraTags = FindExtraTags(_metadataProcessor.Tags);
         _poem.Locations = _metadataProcessor.Locations;
         _poem.WordCloud = _metadataProcessor.WordCloudLines.Count == 0
@@ -272,6 +273,7 @@ public class PoemImporter : IPoemImporter
         _poem.Info = poemInfo;
         _poem.Paragraphs = _contentProcessor!.Paragraphs;
         _poem.Figures = _contentProcessor.Figures;
+        _poem.FootNotes = _contentProcessor.FootNotes;
         _poem.Locations = _metadataProcessor.Locations;
 
         // Copy for XML save
@@ -453,7 +455,7 @@ public class PoemImporter : IPoemImporter
         _isInMetadata = false;
         _metadataComplete = false;
         _metadataProcessor = null;
-        _contentProcessor = null;
+        _contentProcessor = new();
         HasYamlMetadata = false;
         HasTomlMetadata = false;
     }
@@ -475,16 +477,28 @@ public class PoemImporter : IPoemImporter
             if (HasYamlMetadata) throw new InvalidDataException("Mixed metadata markers");
             HasTomlMetadata = true;
             _metadataProcessor ??= new PoemTomlMetadataProcessor();
-            _metadataComplete = _isInMetadata;
-            _isInMetadata = !_isInMetadata;
+            if (_isInMetadata)
+            {
+                _metadataComplete = true;
+                _isInMetadata = false;
+                return;
+            }
+
+            _isInMetadata = true;
         }
         else if (!_metadataComplete && line == MetadataConstants.YAML_MARKER)
         {
             if (HasTomlMetadata) throw new InvalidDataException("Mixed metadata markers");
             HasYamlMetadata = true;
             _metadataProcessor ??= new PoemYamlMetadataProcessor();
-            _metadataComplete = _isInMetadata;
-            _isInMetadata = !_isInMetadata;
+            if (_isInMetadata)
+            {
+                _metadataComplete = true;
+                _isInMetadata = false;
+                return;
+            }
+
+            _isInMetadata = true;
         }
 
         if (_isInMetadata)

@@ -49,4 +49,36 @@ public class PoemContentProcessorTest(BasicFixture fixture) : IClassFixture<Basi
 
         Assert.Empty(poem.Figures);
     }
+
+    [Theory]
+    [Trait("UnitTest", "ContentImport")]
+    [InlineData("13_treizieme_saison/a_toi_la_gloire.md", "L'île de la Cité et l'île Saint-Louis 😊")]
+    [InlineData("15_quinzieme_saison/au_parc.md", "La tour Rubis, de laquelle a été prise cette vue du parc de Choisy.")]
+    [InlineData("28_vingt_huitieme_saison/equinoxes.md", "Clin d'oeil au titre de la [trentième](../30_trentieme_saison/) Saison.")]
+    public void ShouldImportFootNotesAfterContentBlocks(string poemContentPath, string expectedFootNote)
+    {
+        var poemContentFilePath = Path.Combine(Directory.GetCurrentDirectory(),
+            fixture.Configuration[Constants.CONTENT_ROOT_DIR]!, poemContentPath);
+        var poem = new PoemImporter(fixture.Configuration).Import(poemContentFilePath);
+
+        Assert.Equal([expectedFootNote], poem.FootNotes);
+        Assert.NotEmpty(poem.Paragraphs);
+    }
+
+    [Fact]
+    [Trait("UnitTest", "ContentImport")]
+    public void ShouldImportMultipleFootNotes()
+    {
+        var poemContentFilePath = Path.Combine(Directory.GetCurrentDirectory(),
+            fixture.Configuration[Constants.CONTENT_ROOT_DIR]!, "30_trentieme_saison/fripouille.md");
+        var poem = new PoemImporter(fixture.Configuration).Import(poemContentFilePath);
+
+        Assert.Equal(
+        [
+            "Il s'appelait Grisouille mais ne voulait plus retourner chez ses anciens humains, quelques maisons plus loin.",
+            "Gourmand, choyé dans tout le voisinage, un grand gabarit et presque 7kg."
+        ], poem.FootNotes);
+        Assert.Equal(2, poem.FootNotes.Count);
+        Assert.NotEmpty(poem.Paragraphs);
+    }
 }

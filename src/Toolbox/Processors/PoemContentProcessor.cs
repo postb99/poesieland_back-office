@@ -7,43 +7,40 @@ public class PoemContentProcessor
 {
     private List<Paragraph> _paragraphs = [];
     private readonly List<Figure> _figures = [];
+    private readonly List<string> _footNotes = [];
     private bool _isNewParagraph = true;
-    private bool _figuresStarted;
-    private bool _done;
+    private bool _paragraphProcessingComplete;
 
     public void AddLine(string line)
     {
-        if (_done)
+        // Foot note line
+        var footNoteMatch = Regex.Match(line, @"^\[\^[^\]]+\]:\s*(.*)$");
+        if (footNoteMatch.Success)
         {
+            _footNotes.Add(footNoteMatch.Groups[1].Value);
+            CompleteParagraphProcessing();
             return;
         }
 
-        if (line == MetadataConstants.YAML_MARKER || line == MetadataConstants.TOML_MARKER)
-        {
-            return;
-        }
-
+        // Figure shortcode line
         if (line.StartsWith($"{MetadataConstants.HUGO_SHORTCODE_START} figure ", StringComparison.Ordinal))
         {
             _figures.Add(ParseFigure(line));
-            _figuresStarted = true;
-            return;
-        }
-
-        if (_figuresStarted)
-        {
+            CompleteParagraphProcessing();
             return;
         }
 
         if (line.StartsWith(MetadataConstants.CALLOUT_START)
             || line.StartsWith(MetadataConstants.FM_SNIPPET_START)
             || line.StartsWith(MetadataConstants.MARKDOWN_IMAGE_START)
-            || line.StartsWith(MetadataConstants.HUGO_SHORTCODE_START)
-            || line.StartsWith(MetadataConstants.FOOTNOTE_REFERENCE_START))
+            || line.StartsWith(MetadataConstants.HUGO_SHORTCODE_START))
         {
-            _done = true;
+            CompleteParagraphProcessing();
             return;
         }
+
+        if (_paragraphProcessingComplete)
+            return;
         
         if (line.Trim() == MetadataConstants.PARAGRAPH_BREAK_MARKER)
         {
@@ -80,17 +77,12 @@ public class PoemContentProcessor
         return new Figure { FilePath = filePath, Title = title, Caption = caption };
     }
 
-    /// <summary>
-    /// Getting the paragraphs resets the _done internal state so that the processor is ready again.
-    /// </summary>
-    public List<Paragraph> Paragraphs
-    {
-        get
-        {
-            _done = false;
-            return _paragraphs;
-        }
-    }
+    private void CompleteParagraphProcessing() =>
+        _paragraphProcessingComplete = true;
+
+    public List<Paragraph> Paragraphs => _paragraphs;
 
     public List<Figure> Figures => _figures;
+
+    public List<string> FootNotes => _footNotes;
 }
