@@ -212,14 +212,17 @@ public sealed class SecurityRegressionTest : IDisposable
         Assert.Equal("second", importer.Import(path).Description);
     }
 
-    [Fact]
+    [Theory]
     [Trait("UnitTest", "Security")]
-    public void ShouldKeepPoemsBeyondPositionFiftyAndIgnoreOtherFilesWhenImportingSeason()
+    [InlineData(1, true)]
+    [InlineData(50, true)]
+    [InlineData(51, false)]
+    public void ShouldImportOnlyPoemsWithWeightFromOneToFifty(int weight, bool shouldImport)
     {
         var directory = Path.Combine(_configuration[Constants.CONTENT_ROOT_DIR]!, "1_first");
         Directory.CreateDirectory(directory);
         File.WriteAllText(Path.Combine(directory, "poem.md"),
-            "+++\nid = \"poem_1\"\ndate = 2026-09-08\nverseLength = 8\nweight = 51\ntags = [\"2026\", \"octosyllabe\"]\n+++");
+            $"+++\nid = \"poem_1\"\ndate = 2026-09-08\nverseLength = 8\nweight = {weight}\ntags = [\"2026\", \"octosyllabe\"]\n+++");
         File.WriteAllText(Path.Combine(directory, "image.png"), "not a poem");
         var configuration = new ConfigurationBuilder().AddConfiguration(_configuration)
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -229,7 +232,32 @@ public sealed class SecurityRegressionTest : IDisposable
             }).Build();
         var data = new Root();
         new PoemImporter(configuration).ImportPoemsOfSeason(1, data);
-        Assert.Equal(50, Assert.Single(Assert.Single(data.Seasons).Poems).ContentFileIndex);
+        var poems = Assert.Single(data.Seasons).Poems;
+        if (shouldImport)
+            Assert.Equal(weight - 1, Assert.Single(poems).ContentFileIndex);
+        else
+            Assert.Empty(poems);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(52)]
+    public void ShouldRejectWeightsOutsideOneToFiftyOne(int weight)
+    {
+        var directory = Path.Combine(_configuration[Constants.CONTENT_ROOT_DIR]!, "1_first");
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(Path.Combine(directory, "poem.md"),
+            $"+++\nid = \"poem_1\"\ndate = 2026-09-08\nverseLength = 8\nweight = {weight}\ntags = [\"2026\", \"octosyllabe\"]\n+++");
+        var configuration = new ConfigurationBuilder().AddConfiguration(_configuration)
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["MetricSettings:Metrics:0:Name"] = "octosyllabe",
+                ["MetricSettings:Metrics:0:Length"] = "8"
+            }).Build();
+        var data = new Root();
+
+        Assert.Throws<MetadataConsistencyException>(() =>
+            new PoemImporter(configuration).ImportPoemsOfSeason(1, data));
     }
 
     [Fact]

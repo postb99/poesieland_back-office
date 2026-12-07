@@ -178,13 +178,17 @@ public class PoemImporter : IPoemImporter
         foreach (var poemContentPath in poemFilePaths)
         {
             var poem = Import(poemContentPath);
-            if(poem.ContentFileIndex == 50)
-                continue; // Skip poem with weight 51 (ContentFileIndex 50) as it indicates not to update data with parsed poem
             VerifyAnomaliesAfterImport();
+            // Weight 51 is reserved to skip a poem during a full season import.
+            // Every other out-of-range weight is malformed and must fail.
+            if (poem.ContentFileIndex == 50)
+                continue;
             // Le lot entier est validé avant de remplacer les données existantes.
             if (poem.SeasonId != seasonId || poem.ContentFileIndex < 0 ||
+                poem.ContentFileIndex >= 50 ||
                 !poemIds.Add(poem.Id))
-                throw new MetadataConsistencyException($"Invalid or duplicate poem in season {seasonId}: {poem.Id}");
+                throw new MetadataConsistencyException(
+                    $"Invalid poem weight or duplicate poem in season {seasonId}: {poem.Id} (weight {poem.ContentFileIndex + 1})");
             if (!poemsByPosition.TryAdd(poem.ContentFileIndex, poem))
                 throw new MetadataConsistencyException($"Duplicate poem weight: {poem.ContentFileIndex + 1}");
         }

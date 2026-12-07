@@ -284,7 +284,7 @@ public class Poem
                 else if (DoubleAcrostiche is not null)
                 {
                     content.Append(
-                        $"Acrostiche double (lignes paires et impaires) : {DoubleAcrostiche.First} / {DoubleAcrostiche.Second}.");
+                        $"Acrostiche croisé (lignes impaires puis paires) : {DoubleAcrostiche.First} / {DoubleAcrostiche.Second}.");
                 }
             }
 
