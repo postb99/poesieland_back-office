@@ -403,7 +403,7 @@ public class Program
         {
             var importedPoem = _poemImporter.ImportPoem(poemId, _data);
             _dataManager!.Save(_data);
-            Console.WriteLine("Poem import OK");
+            Console.WriteLine(importedPoem.ContentFileIndex == 50 ? "Poem with weight 51 intentionally not imported" : "Poem import OK");
             var seasonId = int.Parse(poemId.Substring(poemId.LastIndexOf('_') + 1));
             GenerateDependantChartDataFilesAndCheckQuality(seasonId, importedPoem);
         }

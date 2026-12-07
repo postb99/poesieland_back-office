@@ -16,11 +16,6 @@ updates:
         update-types:
           - "minor"
           - "patch"
-      nuget-major:
-        patterns:
-          - "*"
-        update-types:
-          - "major"
     open-pull-requests-limit: 5
     labels:
       - "dependencies"

@@ -90,6 +90,11 @@ public class PoemImporter : IPoemImporter
             throw new MetadataConsistencyException(
                 $"Expected poem ID in front matter: '{poemId}' but found '{poem.Id}'");
 
+        // Weight 51 (ContentFileIndex 50) is a special value to indicate not to update data with parsed poem
+        if (poem.ContentFileIndex == 50)
+        {
+            return poem;
+        }
         ImportPoemToSeason(data, poem);
 
         return poem;
@@ -173,6 +178,8 @@ public class PoemImporter : IPoemImporter
         foreach (var poemContentPath in poemFilePaths)
         {
             var poem = Import(poemContentPath);
+            if(poem.ContentFileIndex == 50)
+                continue; // Skip poem with weight 51 (ContentFileIndex 50) as it indicates not to update data with parsed poem
             VerifyAnomaliesAfterImport();
             // Le lot entier est validé avant de remplacer les données existantes.
             if (poem.SeasonId != seasonId || poem.ContentFileIndex < 0 ||
