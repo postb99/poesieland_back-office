@@ -36,6 +36,8 @@ public static class MetadataConstants
     public const string WEIGHT = "weight";
     /// <summary>Shared metadata field or syntax marker named LOCATIONS.</summary>
     public const string LOCATIONS = "locations";
+    /// <summary>Field name for symbolic days.</summary>
+    public const string SYMBOLIC_DAYS = "symbolicDays";
     /// <summary>Shared metadata field or syntax marker named WORDCLOUD.</summary>
     public const string WORDCLOUD = "wordcloud";
     /// <summary>Shared metadata field or syntax marker named FOUR_SPACES_DASH.</summary>

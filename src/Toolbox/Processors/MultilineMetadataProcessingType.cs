@@ -17,6 +17,8 @@ public enum MultilineMetadataProcessingType
     DescriptionLines,
     /// <summary>Location values are being collected.</summary>
     Locations,
+    /// <summary>Symbolic-day values are being collected.</summary>
+    SymbolicDays,
     /// <summary>Word-cloud text lines are being collected.</summary>
     WordCloudLines
 }

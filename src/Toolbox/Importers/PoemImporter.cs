@@ -244,6 +244,7 @@ public class PoemImporter : IPoemImporter
         _poem.FootNotes = _contentProcessor.FootNotes;
         _poem.ExtraTags = FindExtraTags(_metadataProcessor.Tags);
         _poem.Locations = _metadataProcessor.Locations;
+        _poem.SymbolicDays = _metadataProcessor.SymbolicDays;
         _poem.WordCloud = _metadataProcessor.WordCloudLines.Count == 0
             ? null
             : string.Join(Environment.NewLine, _metadataProcessor.WordCloudLines);
@@ -286,6 +287,7 @@ public class PoemImporter : IPoemImporter
         _poem.Figures = _contentProcessor.Figures;
         _poem.FootNotes = _contentProcessor.FootNotes;
         _poem.Locations = _metadataProcessor.Locations;
+        _poem.SymbolicDays = _metadataProcessor.SymbolicDays;
 
         // Copy for XML save
         _poem.VerseLength = _poem.DetailedMetric;

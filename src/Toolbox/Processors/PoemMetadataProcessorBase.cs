@@ -18,6 +18,7 @@ public abstract class PoemMetadataProcessorBase : IPoemMetadataProcessor
         [MultilineMetadataProcessingType.InfoLines] = [],
         [MultilineMetadataProcessingType.DescriptionLines] = [],
         [MultilineMetadataProcessingType.Locations] = [],
+        [MultilineMetadataProcessingType.SymbolicDays] = [],
         [MultilineMetadataProcessingType.WordCloudLines] = []
     };
 
@@ -47,6 +48,9 @@ public abstract class PoemMetadataProcessorBase : IPoemMetadataProcessor
 
     /// <summary>Gets location values collected from the metadata.</summary>
     public List<string> Locations => _values[MultilineMetadataProcessingType.Locations];
+
+    /// <summary>Gets symbolic-day values collected from the metadata.</summary>
+    public List<string> SymbolicDays => _values[MultilineMetadataProcessingType.SymbolicDays];
 
     /// <summary>Gets word-cloud lines collected from the metadata.</summary>
     public List<string> WordCloudLines => _values[MultilineMetadataProcessingType.WordCloudLines];
@@ -252,6 +256,7 @@ public abstract class PoemMetadataProcessorBase : IPoemMetadataProcessor
             case MultilineMetadataProcessingType.Tags:
             case MultilineMetadataProcessingType.Pictures:
             case MultilineMetadataProcessingType.Locations:
+            case MultilineMetadataProcessingType.SymbolicDays:
                 AddCurrentValue(lineValue.StartsWith(MetadataConstants.DOUBLE_QUOTE, StringComparison.Ordinal) ? lineValue.CleanedContent()! : lineValue);
                 break;
 

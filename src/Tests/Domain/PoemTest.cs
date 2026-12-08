@@ -131,6 +131,20 @@ public class PoemTest : IClassFixture<BasicFixture>
 
     [Fact]
     [Trait("UnitTest", "ContentGeneration")]
+    public void ShouldGenerateExpectedSymbolicDays()
+    {
+        var poem = new Poem
+        {
+            Id = "poem_25",
+            TextDate = "01.01.2025",
+            VerseLength = "8",
+            SymbolicDays = ["1er janvier : Jour de l'an", "6 janvier : Épiphanie"]
+        };
+        Assert.Contains("symbolicDays = [\"1er janvier : Jour de l'an\", \"6 janvier : Épiphanie\"]", poem.FileContent(-1, _metricSettings));
+    }
+
+    [Fact]
+    [Trait("UnitTest", "ContentGeneration")]
     public void ShouldGenerateMarkdownFromFiguresAndParagraphs()
     {
         var poem = new Poem

@@ -179,6 +179,20 @@ public class PoemYamlMetadataProcessorTest(BasicFixture fixture) : IClassFixture
 
     [Fact]
     [Trait("UnitTest", "ContentImport")]
+    public void ShouldImportSymbolicDays()
+    {
+        var poemContentFilePath = Path.Combine(Directory.GetCurrentDirectory(),
+            fixture.Configuration[Constants.CONTENT_ROOT_DIR]!, "36_trente_sixieme_saison/chanson_d_automne_ii.md");
+        var poemContentImporter = new PoemImporter(fixture.Configuration);
+        var poem = poemContentImporter.Import(poemContentFilePath);
+        Assert.True(poemContentImporter.HasYamlMetadata);
+        Assert.False(poemContentImporter.HasTomlMetadata);
+        Assert.Equal(["1er novembre : Toussaint", "31 octobre : Halloween / Samain", "2 novembre : Jour des morts"], poem.SymbolicDays);
+        poemContentImporter.VerifyAnomaliesAfterImport();
+    }
+
+    [Fact]
+    [Trait("UnitTest", "ContentImport")]
     public void ShouldImportSingleLineDescription()
     {
         var poemContentFilePath = Path.Combine(Directory.GetCurrentDirectory(),

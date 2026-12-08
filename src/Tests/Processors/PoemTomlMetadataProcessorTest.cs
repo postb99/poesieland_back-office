@@ -81,6 +81,20 @@ public class PoemTomlMetadataProcessorTest(BasicFixture fixture) : IClassFixture
         poemContentImporter.VerifyAnomaliesAfterImport();
     }
 
+    [Fact]
+    [Trait("UnitTest", "ContentImport")]
+    public void ShouldImportSymbolicDays()
+    {
+        var poemContentFilePath = Path.Combine(Directory.GetCurrentDirectory(),
+            fixture.Configuration[Constants.CONTENT_ROOT_DIR]!, "22_vingt_deuxieme_saison/noel.md");
+        var poemContentImporter = new PoemImporter(fixture.Configuration);
+        var poem = poemContentImporter.Import(poemContentFilePath);
+        Assert.True(poemContentImporter.HasTomlMetadata);
+        Assert.False(poemContentImporter.HasYamlMetadata);
+        Assert.Equal(["6 décembre : Saint-Nicolas", "24 et 25 décembre : (Réveillon de) Noël"], poem.SymbolicDays);
+        poemContentImporter.VerifyAnomaliesAfterImport();
+    }
+
     [Theory]
     [Trait("UnitTest", "Computation")]
     [InlineData("categories = [\"First\", \"Here and there\"]")]

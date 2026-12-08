@@ -17,6 +17,8 @@ public sealed class PoemTomlMetadataProcessor : PoemMetadataProcessorBase
             ProcessArrayField(line, MetadataConstants.PICTURES, MultilineMetadataProcessingType.Pictures);
         else if (StartsWithField(line, MetadataConstants.LOCATIONS))
             SetValues(MultilineMetadataProcessingType.Locations, ExtractArrayValues(ExtractFieldValue(line, MetadataConstants.LOCATIONS)));
+        else if (StartsWithField(line, MetadataConstants.SYMBOLIC_DAYS))
+            ProcessArrayField(line, MetadataConstants.SYMBOLIC_DAYS, MultilineMetadataProcessingType.SymbolicDays);
         else if (StartsWithField(line, MetadataConstants.INFO))
             ProcessTextField(line, MetadataConstants.INFO, MultilineMetadataProcessingType.InfoLines, isMultiline: false);
         else if (StartsWithField(line, MetadataConstants.DESCRIPTION))
@@ -38,7 +40,7 @@ public sealed class PoemTomlMetadataProcessor : PoemMetadataProcessorBase
             AddCurrentValue(lineValue);
             return true;
         }
-        else if (CurrentMultilineType is MultilineMetadataProcessingType.Tags or MultilineMetadataProcessingType.Pictures)
+        else if (CurrentMultilineType is MultilineMetadataProcessingType.Tags or MultilineMetadataProcessingType.Pictures or MultilineMetadataProcessingType.SymbolicDays)
         {
             if (lineValue == MetadataConstants.CLOSING_BRACKET)
             {

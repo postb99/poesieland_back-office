@@ -39,6 +39,8 @@ public class Poem
 
     [XmlElement("location")] public List<string> Locations { get; set; } = [];
 
+    [XmlElement("symbolicDay")] public List<string> SymbolicDays { get; set; } = [];
+
     [XmlElement("acrostiche")] public string? Acrostiche { get; set; }
 
     [XmlElement("acrosticheDouble")] public DoubleAcrostiche? DoubleAcrostiche { get; set; }
@@ -160,6 +162,7 @@ public class Poem
             content.AppendLine($"verseLength = {(HasVariableMetric ? "-1" : VerseLength)}");
 
         AppendTomlArrayIfNotEmpty(content, "locations", Locations);
+        AppendTomlArrayIfNotEmpty(content, "symbolicDays", SymbolicDays);
         content.AppendLine("LastModifierDisplayName = \"Barbara Post - Licence CC BY-NC-ND 4.0\"");
         content.AppendLine("+++");
         content.AppendLine();

@@ -21,6 +21,9 @@ public interface IPoemMetadataProcessor
     /// <summary>Gets location values collected from the metadata.</summary>
     List<string> Locations { get; }
 
+    /// <summary>Gets symbolic-day values collected from the metadata.</summary>
+    List<string> SymbolicDays { get; }
+
     /// <summary>Gets word-cloud lines collected from the metadata.</summary>
     List<string> WordCloudLines { get; }
 

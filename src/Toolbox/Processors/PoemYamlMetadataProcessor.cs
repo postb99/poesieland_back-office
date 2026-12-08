@@ -27,6 +27,7 @@ public sealed class PoemYamlMetadataProcessor : PoemMetadataProcessorBase
         else if (StartsWithField(line, MetadataConstants.WORDCLOUD))
             ProcessTextField(line, MetadataConstants.WORDCLOUD, MultilineMetadataProcessingType.WordCloudLines, isMultiline: false);
         else if (StartsWithField(line, MetadataConstants.LOCATIONS)) SetCurrentType(MultilineMetadataProcessingType.Locations);
+        else if (StartsWithField(line, MetadataConstants.SYMBOLIC_DAYS)) SetCurrentType(MultilineMetadataProcessingType.SymbolicDays);
         else return false;
         return true;
     }
