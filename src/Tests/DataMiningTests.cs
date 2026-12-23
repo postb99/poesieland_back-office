@@ -389,7 +389,28 @@ public class DataMiningTests(WithRealDataFixture fixture, ITestOutputHelper test
 
             testOutputHelper.WriteLine($"{year}: {daysCount} jours écrits, {daysWithMultiplePoemsCount} jours avec plus d'un poème");
         }
+    }
 
+    [Fact]
+    [Trait("DataMining", "Lookup")]
+    public void PoemsWithRepeatedLesMotsQualifications() {
+        
+        var poems = _data.Seasons.SelectMany(x => x.Poems)
+            .Where(poem => poem.ExtraTags.Count(tag => tag == "les mots") > 1);
+
+        foreach (var poem in poems)
+        {
+            var repeatedVerses = poem.Paragraphs
+                .SelectMany(paragraph => paragraph.Verses)
+                .Where(verse => verse.Length > 9)
+                .GroupBy(verse => verse[9..].TrimEnd().TrimEnd('.', ',', ';', ':', '!', '?', '"').TrimEnd())
+                .Where(group => group.Count() > 1);
+
+            foreach (var repeatedVerse in repeatedVerses)
+            {
+                testOutputHelper.WriteLine($"[{poem.Id}] {repeatedVerse.Key}");
+            }
+        }
     }
     
     [Fact]
