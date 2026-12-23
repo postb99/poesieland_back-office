@@ -232,7 +232,6 @@ public class DataMiningTests(WithRealDataFixture fixture, ITestOutputHelper test
         testOutputHelper.WriteLine(string.Join(',', metrics.Order()));
     }
 
-
     [Fact]
     [Trait("DataMining", "Lookup")]
     public void PoemsWithMoreThanOneCapitalLetterInTitle()
@@ -372,6 +371,27 @@ public class DataMiningTests(WithRealDataFixture fixture, ITestOutputHelper test
         }
     }
 
+    [Fact]
+    [Trait("DataMining", "Lookup")]
+    public void DaysWithWrittenPoemsAcrossYears()
+    {
+        int[] years = [1996, 1997, 1998, 1999, 2000, 2001, 2023, 2024, 2025, 2026];
+        var poems = _data.Seasons.SelectMany(x => x.Poems);
+
+        foreach (var year in years)
+        {
+            var poemsPerDay = poems
+                .Where(poem => poem.Date.Year == year)
+                .GroupBy(poem => poem.Date.Date)
+                .ToList();
+            var daysCount = poemsPerDay.Count;
+            var daysWithMultiplePoemsCount = poemsPerDay.Count(day => day.Count() > 1);
+
+            testOutputHelper.WriteLine($"{year}: {daysCount} jours écrits, {daysWithMultiplePoemsCount} jours avec plus d'un poème");
+        }
+
+    }
+    
     [Fact]
     [Trait("DataMining", "Quality")]
     public void PoemsWithoutCapitalLetterAtVerseBeginning()
