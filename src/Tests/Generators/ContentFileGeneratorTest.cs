@@ -1,57 +1,60 @@
+using Microsoft.Extensions.Configuration;
 using Tests.Customizations;
 using Toolbox.Domain;
 using Toolbox.Generators;
+using Toolbox.Settings;
 using Xunit;
-using Constants = Toolbox.Settings.Constants;
 
 namespace Tests.Generators;
 
-public class ContentFileGeneratorTest(BasicFixture fixture, ITestOutputHelper testOutputHelper)
-    : IClassFixture<BasicFixture>
+public sealed class ContentFileGeneratorTest : IDisposable
 {
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "content-generator-test-" + Guid.NewGuid().ToString("N"));
+    private readonly IConfiguration _configuration;
+
+    public ContentFileGeneratorTest()
+    {
+        Directory.CreateDirectory(_directory);
+        _configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            [Constants.CONTENT_ROOT_DIR] = Path.Combine(_directory, "seasons"),
+            [Constants.CHART_DATA_FILES_ROOT_DIR] = Path.Combine(_directory, "charts")
+        }).Build();
+    }
+
     [Theory]
-    [Trait("UnitTest", "BuggyInGithubContentGeneration")]
+    [Trait("UnitTest", "ContentGeneration")]
     [AutoDomainData]
     public void ShouldGenerateSeasonIndexFile(Root data)
     {
-        var generatedFilePath =
-            new ContentFileGenerator(fixture.Configuration).GenerateSeasonIndexFile(data, data.Seasons.First().Id);
-        testOutputHelper.WriteLine(File.ReadAllText(generatedFilePath));
-        DeleteGeneratedFiles(generatedFilePath, data.Seasons.First().Id);
+        var path = new ContentFileGenerator(_configuration).GenerateSeasonIndexFile(data, data.Seasons.First().Id);
+        Assert.True(File.Exists(path));
     }
 
     [Theory]
-    [Trait("UnitTest", "BuggyInGithubContentGeneration")]
+    [Trait("UnitTest", "ContentGeneration")]
     [AutoDomainData]
     public void ShouldGeneratePoemIndexFile(Root data)
     {
-        data.Seasons.First().Id = data.Seasons.First().Poems.First().SeasonId;
-        var generatedFilePath =
-            new ContentFileGenerator(fixture.Configuration).GeneratePoemFile(data, data.Seasons.First().Poems.First());
-        testOutputHelper.WriteLine(File.ReadAllText(generatedFilePath));
-        DeleteGeneratedFiles(generatedFilePath, data.Seasons.First().Id);
+        var poem = data.Seasons.First().Poems.First();
+        // SeasonId is derived from the suffix of Id; keep fixture IDs aligned with the season.
+        poem.Id = $"{poem.Id[..poem.Id.LastIndexOf('_')]}_{data.Seasons.First().Id}";
+        var path = new ContentFileGenerator(_configuration).GeneratePoemFile(data, poem);
+        Assert.True(File.Exists(path));
     }
-    
+
     [Theory]
-    [Trait("UnitTest", "BuggyInGithubContentGeneration")]
+    [Trait("UnitTest", "ContentGeneration")]
     [AutoDomainData]
     public void ShouldGenerateSeasonAllPoemFiles(Root data)
     {
-        data.Seasons.First().Id = data.Seasons.First().Poems.First().SeasonId;
-        var generatedFilesPaths =
-            new ContentFileGenerator(fixture.Configuration).GenerateSeasonAllPoemFiles(data, data.Seasons.First().Id);
-        foreach (var generatedFilePath in generatedFilesPaths)
-        {
-            testOutputHelper.WriteLine(File.ReadAllText(generatedFilePath));
-            DeleteGeneratedFiles(generatedFilePath, data.Seasons.First().Id);
-        }
+        var season = data.Seasons.First();
+        foreach (var poem in season.Poems)
+            poem.Id = $"{poem.Id[..poem.Id.LastIndexOf('_')]}_{season.Id}";
+        var paths = new ContentFileGenerator(_configuration).GenerateSeasonAllPoemFiles(data, season.Id).ToList();
+        Assert.Equal(season.Poems.Count, paths.Count);
+        Assert.All(paths, path => Assert.True(File.Exists(path)));
     }
 
-    private void DeleteGeneratedFiles(string seasonIndexFile, int seasonId)
-    {
-        File.Delete(seasonIndexFile);
-        Directory.Delete(Path.GetDirectoryName(seasonIndexFile));
-        var chartDir = Path.Combine(Directory.GetCurrentDirectory(), fixture.Configuration[Constants.CHART_DATA_FILES_ROOT_DIR]!, $"season-{seasonId}");
-        Directory.Delete(chartDir);
-    }
+    public void Dispose() => Directory.Delete(_directory, recursive: true);
 }
