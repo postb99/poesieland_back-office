@@ -129,11 +129,30 @@ public class Poem
     {
         var content = new StringBuilder();
         AppendFrontMatter(content, poemIndex, metricSettings);
+        AppendMarkdownContent(content);
+        return content.ToString();
+    }
+
+    public string FrontMatterContent(int poemIndex, MetricSettings metricSettings)
+    {
+        var content = new StringBuilder();
+        AppendFrontMatter(content, poemIndex, metricSettings);
+        return content.ToString();
+    }
+
+    public string MarkdownContent()
+    {
+        var content = new StringBuilder();
+        AppendMarkdownContent(content);
+        return content.ToString();
+    }
+
+    private void AppendMarkdownContent(StringBuilder content)
+    {
         AppendPoemBody(content);
         AppendFootNotes(content);
         AppendFigures(content);
         AppendNotice(content);
-        return content.ToString();
     }
 
     private void AppendFrontMatter(StringBuilder content, int poemIndex, MetricSettings metricSettings)
