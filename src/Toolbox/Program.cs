@@ -30,6 +30,7 @@ public class Program
 
     private static Root _data = null!;
     private static Root _dataEn = null!;
+    private static bool _regeneratePoemFrontMatter = true;
 
     public static async Task Main(string[] args)
     {
@@ -60,7 +61,7 @@ public class Program
 
     private static string MainMenu()
     {
-        return MenuChoice(MainMenuSettings!.MenuItems);
+        return MenuChoice(MainMenuSettings!.Items);
     }
 
     private static string MenuChoice(List<MenuItem> menuItems)
@@ -97,10 +98,16 @@ public class Program
 
             if ((MainMenuSettings.MenuChoices)menuChoice.Key is
                 MainMenuSettings.MenuChoices.GeneratePoemFiles or MainMenuSettings.MenuChoices.Import or
-                MainMenuSettings.MenuChoices.GenerateChartsDataFiles)
+                MainMenuSettings.MenuChoices.GenerateChartsDataFiles or
+                MainMenuSettings.MenuChoices.GeneratePoemExportComplete or
+                MainMenuSettings.MenuChoices.GeneratePoemExportContentOnly)
             {
+                if ((MainMenuSettings.MenuChoices)menuChoice.Key == MainMenuSettings.MenuChoices.GeneratePoemExportComplete)
+                    _regeneratePoemFrontMatter = true;
+                else if ((MainMenuSettings.MenuChoices)menuChoice.Key == MainMenuSettings.MenuChoices.GeneratePoemExportContentOnly)
+                    _regeneratePoemFrontMatter = false;
                 parentMenuItem = menuChoice;
-                input = MenuChoice(menuChoice.SubMenuItems);
+                input = MenuChoice(menuChoice.Items);
                 continue;
             }
 
@@ -128,8 +135,8 @@ public class Program
         if (ok)
         {
             var menuItem = parentMenuItem is not null
-                ? parentMenuItem.SubMenuItems.FirstOrDefault(x => x.Key == (int)menuChoice)
-                : MainMenuSettings!.MenuItems.FirstOrDefault(x => x.Key == (int)menuChoice);
+                ? parentMenuItem.Items.FirstOrDefault(x => x.Key == (int)menuChoice)
+                : MainMenuSettings!.Items.FirstOrDefault(x => x.Key == (int)menuChoice);
             return menuItem;
         }
 
@@ -144,13 +151,13 @@ public class Program
                 GenerateSeasonIndexFiles(menuChoice);
                 break;
             case MainMenuSettings.MenuChoices.GenerateSinglePoem:
-                GeneratePoemContentFile(menuChoice);
+                GeneratePoemContentFile(menuChoice, _regeneratePoemFrontMatter);
                 break;
             case MainMenuSettings.MenuChoices.ImportSinglePoem:
                 ImportPoemContentFile(menuChoice);
                 break;
             case MainMenuSettings.MenuChoices.GeneratePoemsOfASeason:
-                GenerateSeasonPoemContentFiles(menuChoice);
+                GenerateSeasonPoemContentFiles(menuChoice, _regeneratePoemFrontMatter);
                 break;
             case MainMenuSettings.MenuChoices.ImportPoemsOfASeason:
                 ImportSeasonPoemContentFiles(menuChoice);
@@ -286,13 +293,13 @@ public class Program
         return true;
     }
 
-    private static void GenerateSeasonPoemContentFiles(MenuItem menuChoice)
+    private static void GenerateSeasonPoemContentFiles(MenuItem menuChoice, bool regenerateFrontMatter)
     {
-        Console.WriteLine(menuChoice.SubMenuItems.First().Label, _data.Seasons.Count);
+        Console.WriteLine(menuChoice.Items.First().Label, _data.Seasons.Count);
         var choice = Console.ReadLine();
         if (choice == "0")
         {
-            GenerateAllPoemsContentFiles();
+            GenerateAllPoemsContentFiles(regenerateFrontMatter);
             return;
         }
 
@@ -300,7 +307,7 @@ public class Program
             _data.Seasons.FirstOrDefault(x => x.Id == intChoice) is not null)
         {
             // La génération utilise yield : sans énumération aucun fichier n'est écrit.
-            foreach (var _ in _contentFileGenerator.GenerateSeasonAllPoemFiles(_data, intChoice))
+            foreach (var _ in _contentFileGenerator.GenerateSeasonAllPoemFiles(_data, intChoice, regenerateFrontMatter))
             {
             }
 
@@ -314,7 +321,7 @@ public class Program
 
     private static void ImportSeasonPoemContentFiles(MenuItem menuChoice)
     {
-        Console.WriteLine(menuChoice.SubMenuItems.First().Label, _data.Seasons.Count);
+        Console.WriteLine(menuChoice.Items.First().Label, _data.Seasons.Count);
         var choice = Console.ReadLine();
         if (choice == "0")
         {
@@ -338,7 +345,7 @@ public class Program
 
     private static void ImportSeasonMetadata(MenuItem menuChoice)
     {
-        Console.WriteLine(menuChoice.SubMenuItems.First().Label, _data.Seasons.Count);
+        Console.WriteLine(menuChoice.Items.First().Label, _data.Seasons.Count);
         var choice = Console.ReadLine();
 
         if (int.TryParse(choice, out var seasonId) &&
@@ -377,15 +384,15 @@ public class Program
         GenerateAllSeasonsPoemIntervalBarChartDataFile();
     }
 
-    private static void GeneratePoemContentFile(MenuItem menuChoice)
+    private static void GeneratePoemContentFile(MenuItem menuChoice, bool regenerateFrontMatter)
     {
-        Console.WriteLine(menuChoice.SubMenuItems.First().Label);
+        Console.WriteLine(menuChoice.Items.First().Label);
         var poemId = Console.ReadLine();
 
         var poem = _data.Seasons.SelectMany(x => x.Poems).FirstOrDefault(x => x.Id == poemId);
         if (poem is not null)
         {
-            _contentFileGenerator.GeneratePoemFile(_data, poem);
+            _contentFileGenerator.GeneratePoemFile(_data, poem, regenerateFrontMatter);
             Console.WriteLine("Poem content file OK");
         }
         else
@@ -396,7 +403,7 @@ public class Program
 
     private static void ImportPoemContentFile(MenuItem menuChoice)
     {
-        Console.WriteLine(menuChoice.SubMenuItems.First().Label);
+        Console.WriteLine(menuChoice.Items.First().Label);
         var poemId = Console.ReadLine()!;
 
         try
@@ -426,16 +433,16 @@ public class Program
         Console.WriteLine("All poems import OK");
     }
 
-    private static void GenerateAllPoemsContentFiles()
+    private static void GenerateAllPoemsContentFiles(bool regenerateFrontMatter = true)
     {
-        _contentFileGenerator.GenerateAllPoemFiles(_data);
+        _contentFileGenerator.GenerateAllPoemFiles(_data, regenerateFrontMatter);
         Console.WriteLine("All poem content files OK");
     }
 
     private static void GenerateSeasonIndexFiles(MenuItem menuChoice)
     {
         var seasonCount = _data.Seasons.Count;
-        Console.WriteLine(menuChoice.SubMenuItems.First().Label, seasonCount);
+        Console.WriteLine(menuChoice.Items.First().Label, seasonCount);
         var choice = Console.ReadLine();
         if (choice == "0")
         {
@@ -477,7 +484,7 @@ public class Program
 
     private static void GenerateSubsetCategoriesPieChart(MenuItem menuChoice)
     {
-        Console.WriteLine(menuChoice.SubMenuItems.First().Label, _data.Seasons.Count);
+        Console.WriteLine(menuChoice.Items.First().Label, _data.Seasons.Count);
         var choice = Console.ReadLine();
 
         if (choice == "0")
@@ -637,7 +644,7 @@ public class Program
 
     private static void GeneratePoemsRadarChartDataFile(MenuItem menuChoice)
     {
-        Console.WriteLine(menuChoice.SubMenuItems.First().Label);
+        Console.WriteLine(menuChoice.Items.First().Label);
         var choice = Console.ReadLine();
 
         if (string.IsNullOrEmpty(choice))
