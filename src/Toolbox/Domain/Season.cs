@@ -90,7 +90,7 @@ public class Season
         s.Append("+++");
         s.Append(Environment.NewLine);
         s.Append(Environment.NewLine);
-        s.Append("{{% param \"description\" %}}");
+        s.Append("{{< description >}}");
         s.Append(Environment.NewLine);
         s.Append(Environment.NewLine);
         s.Append("---");

@@ -9,10 +9,12 @@ public class MainMenuSettings
         GenerateSeasonIndexFile = 100,
         GenerateSeasonIndexFileAskSeasonNumber = 110,
         GeneratePoemFiles = 200,
+        GeneratePoemExportComplete = 201,
+        GeneratePoemExportContentOnly = 202,
         GenerateSinglePoem = 210,
         GenerateSinglePoemAskPoemId = 211,
         GeneratePoemsOfASeason = 220,
-        GeneratePoemsOfASeasonAskPoemId = 221,
+        GeneratePoemsOfASeasonAskSeasonId = 221,
         ReloadDataFile = 0,
         Import = 300,
         ImportSinglePoem = 310,
@@ -40,12 +42,12 @@ public class MainMenuSettings
         ExitProgram = 99
     }
 
-    public List<MenuItem> MenuItems { get; set; } = [];
+    public List<MenuItem> Items { get; set; } = [];
 }
 
 public class MenuItem
 {
     public int Key { get; set; }
     public required string Label { get; set; }
-    public List<MenuItem> SubMenuItems { get; set; } = [];
+    public List<MenuItem> Items { get; set; } = [];
 }

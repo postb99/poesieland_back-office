@@ -23,6 +23,19 @@ public class PoemContentProcessorTest(BasicFixture fixture) : IClassFixture<Basi
 
     [Fact]
     [Trait("UnitTest", "ContentImport")]
+    public void ShouldImportVersesEndingWithTwoSpaces()
+    {
+        var path = Path.Combine(Directory.GetCurrentDirectory(), fixture.Configuration[Constants.CONTENT_ROOT_DIR]!,
+            "1_premiere_saison/amitie_d_enfance.md");
+        var poem = new PoemImporter(fixture.Configuration).Import(path);
+
+        Assert.Equal(3, poem.Paragraphs.Count);
+        Assert.All(poem.Paragraphs, paragraph => Assert.Equal(4, paragraph.Verses.Count));
+        Assert.Equal("Que n'es-tu là, ma belle amie", poem.Paragraphs[0].Verses[0]);
+    }
+
+    [Fact]
+    [Trait("UnitTest", "ContentImport")]
     public void ShouldImportFiguresAndKeepAllVerses()
     {
         var poemContentFilePath = Path.Combine(Directory.GetCurrentDirectory(),

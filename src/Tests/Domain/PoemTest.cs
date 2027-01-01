@@ -168,7 +168,7 @@ public class PoemTest : IClassFixture<BasicFixture>
         var content = poem.FileContent(-1, _metricSettings);
 
         Assert.Contains("categories = []", content);
-        Assert.Contains("Premier vers" + Environment.NewLine + Environment.NewLine + "Dernier vers" + Environment.NewLine, content);
+        Assert.Contains("Premier vers  " + Environment.NewLine + "Dernier vers  " + Environment.NewLine, content);
         Assert.Contains("{{< figure src=\"/images/poem_25_0.jpg\" title=\"Vue de Paris\" caption=\"Depuis la place d'Italie\" >}}", content);
     }
 

@@ -13,15 +13,10 @@ public class Paragraph
         for (var i = 0; i < Verses.Count; i++)
         {
             s.Append(Verses[i]);
+            s.Append("  ");
             s.Append(Environment.NewLine);
-            if (i < Verses.Count - 1 || !isLastParagraph)
+            if (i == Verses.Count - 1 && !isLastParagraph)
                 s.Append(Environment.NewLine);
-        }
-
-        if (!isLastParagraph)
-        {
-            s.Append(" \\");
-            s.Append(Environment.NewLine);
         }
 
         return s.ToString();

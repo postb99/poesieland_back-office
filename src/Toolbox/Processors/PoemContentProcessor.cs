@@ -10,6 +10,7 @@ public class PoemContentProcessor
     private readonly List<string> _footNotes = [];
     private bool _isNewParagraph = true;
     private bool _paragraphProcessingComplete;
+    private bool? _verseEndsWithTwoSpaces;
 
     public void AddLine(string line)
     {
@@ -41,8 +42,17 @@ public class PoemContentProcessor
 
         if (_paragraphProcessingComplete)
             return;
+
+        if (_verseEndsWithTwoSpaces is null && !string.IsNullOrWhiteSpace(line))
+            _verseEndsWithTwoSpaces = line.EndsWith("  ", StringComparison.Ordinal);
         
-        if (line.Trim() == MetadataConstants.PARAGRAPH_BREAK_MARKER)
+        if (_verseEndsWithTwoSpaces != true && line.Trim() == MetadataConstants.PARAGRAPH_BREAK_MARKER)
+        {
+            _isNewParagraph = true;
+            return;
+        }
+
+        if (_verseEndsWithTwoSpaces == true && string.IsNullOrWhiteSpace(line))
         {
             _isNewParagraph = true;
             return;
@@ -57,7 +67,8 @@ public class PoemContentProcessor
 
         if (!string.IsNullOrWhiteSpace(line))
         {
-            _paragraphs.Last().Verses.Add(line);
+            var verse = _verseEndsWithTwoSpaces == true ? line.TrimEnd() : line;
+            _paragraphs.Last().Verses.Add(verse);
         }
     }
 

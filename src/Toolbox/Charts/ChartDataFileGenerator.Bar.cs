@@ -471,9 +471,11 @@ public partial class ChartDataFileGenerator
         }
         return seriesByPoemCount.Keys.Order().Select(key =>
         {
-            var durationLabel = string.Join(", ", seriesByPoemCount[key].Select(duration => $"{duration} jours"));
+            var durations = seriesByPoemCount[key];
+            var durationLabel = string.Join("/", durations);
+            var dayLabel = durations.Count == 1 && durations.Min == 1 ? "jour" : "jours";
             var count = chartSeries.Count(series => series.PoemCount == key);
-            return new ColoredDataLine($"{key} poèmes (en {durationLabel})", count, "rgba(72, 149, 239, 1)");
+            return new ColoredDataLine($"{key} poèmes (en {durationLabel} {dayLabel})", count, "rgba(72, 149, 239, 1)");
         }).ToList();
     }
 
